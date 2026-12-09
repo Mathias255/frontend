@@ -1,59 +1,32 @@
-# Frontend
+# SafeTrip Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+## Ejecutar en desarrollo
 
-## Development server
+Se requiere Java 21, Node.js/npm y MongoDB activo en `localhost:27017`. Desde la raíz del proyecto, inicia primero Spring Boot:
 
-To start a local development server, run:
-
-```bash
-ng serve
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+En otra terminal, desde la raíz del proyecto, inicia Angular:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+cd frontend
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Abre `http://localhost:4200/`. El proxy de desarrollo reenvía `/api` a Spring Boot en el puerto `8080`. Si aparece un error de ruta, confirma que ambos procesos sigan activos.
 
-```bash
-ng generate --help
+El OTP se muestra en pantalla únicamente para facilitar la demostración; no hay envío por correo ni procesamiento real de pagos. Aunque el backend revoca las sesiones tras 15 minutos de inactividad, el token bearer se mantiene solo en memoria del navegador. Antes de usar datos reales se requiere configurar un canal de OTP y una pasarela de pago.
+
+Incluye catálogo ficticio de vuelos/hoteles, resumen de reservas y alertas, detalle/cancelación de itinerarios, actividad de sesiones, recuperación por OTP de demostración, filtros y exportación CSV de la bitácora, y restauración desde snapshots de prueba. El backend usa sesiones bearer revocables con inactividad de 15 minutos; el navegador mantiene el token solo en memoria. La ubicación se limita a la IP/red local y no se consulta geolocalización.
+
+La portada permite explorar ofertas sin iniciar sesión; el botón superior abre el acceso en un modal. Ya dentro, el logotipo SafeTrip vuelve al resumen sin recargar la aplicación ni cerrar la sesión. La sesión se conserva al navegar entre secciones, pero se pierde al recargar o cerrar la pestaña porque el token no se guarda en almacenamiento persistente.
+
+## Build y pruebas
+
+```powershell
+npm run build
+npm test
 ```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
