@@ -27,6 +27,10 @@ export class ApiService {
     return this.http.post(`${this.baseUrl}/auth/login`, { email, password });
   }
 
+  loginAdmin(email: string, password: string): Observable<any> {
+    return this.http.post(`${this.baseUrl}/auth/admin/login`, { email, password });
+  }
+
   verificarMfa(usuarioId: string, codigo: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/auth/verificar-mfa`, { usuarioId, codigo });
   }
@@ -93,6 +97,26 @@ export class ApiService {
 
   registrarActividad(): Observable<any> {
     return this.http.post(`${this.baseUrl}/sesiones/actividad`, {}, this.opcionesAutorizadas());
+  }
+
+  adminResumen(): Observable<any> {
+    return this.http.get(`${this.baseUrl}/admin/resumen`, this.opcionesAutorizadas());
+  }
+
+  adminListarUsuarios(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/admin/usuarios`, this.opcionesAutorizadas());
+  }
+
+  adminCambiarEstadoUsuario(usuarioId: string, estado: 'ACTIVA' | 'BLOQUEADA_ADMIN'): Observable<any> {
+    return this.http.post(`${this.baseUrl}/admin/usuarios/${usuarioId}/estado`, { estado }, this.opcionesAutorizadas());
+  }
+
+  adminListarReservas(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/admin/reservas`, this.opcionesAutorizadas());
+  }
+
+  adminListarLogs(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/admin/logs`, this.opcionesAutorizadas());
   }
 
   private opcionesAutorizadas(): { headers: HttpHeaders } {
