@@ -6,11 +6,17 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { aplicarCabecerasSeguras, esArchivoConHash } from './server-security';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+app.use((_req, res, next) => {
+  aplicarCabecerasSeguras(res, process.env['NODE_ENV'] === 'production');
+  next();
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.
@@ -29,7 +35,10 @@ const angularApp = new AngularNodeAppEngine();
  */
 app.use(
   express.static(browserDistFolder, {
-    maxAge: '1y',
+    setHeaders: (res, filePath) => {
+      const hashedAsset = esArchivoConHash(filePath);
+      res.setHeader('Cache-Control', hashedAsset ? 'public, max-age=31536000, immutable' : 'no-cache');
+    },
     index: false,
     redirect: false,
   }),

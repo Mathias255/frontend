@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { DestinoViaje } from '../models/safetrip.models';
 
 @Injectable({
   providedIn: 'root'
@@ -31,6 +32,10 @@ export class ApiService {
     return this.http.post(`${this.baseUrl}/auth/admin/login`, { email, password });
   }
 
+  verificarMfaAdmin(usuarioId: string, codigo: string): Observable<any> {
+    return this.http.post(`${this.baseUrl}/auth/admin/verificar-mfa`, { usuarioId, codigo });
+  }
+
   verificarMfa(usuarioId: string, codigo: string): Observable<any> {
     return this.http.post(`${this.baseUrl}/auth/verificar-mfa`, { usuarioId, codigo });
   }
@@ -45,6 +50,25 @@ export class ApiService {
 
   listarOfertas(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/ofertas`);
+  }
+
+  listarDestinos(): Observable<DestinoViaje[]> {
+    return this.http.get<DestinoViaje[]>(`${this.baseUrl}/destinos`);
+  }
+
+  adminListarDestinos(): Observable<DestinoViaje[]> {
+    return this.http.get<DestinoViaje[]>(`${this.baseUrl}/admin/destinos`, this.opcionesAutorizadas());
+  }
+
+  adminGuardarDestino(destino: Partial<DestinoViaje>): Observable<DestinoViaje> {
+    const opciones = this.opcionesAutorizadas();
+    return destino.id
+      ? this.http.put<DestinoViaje>(`${this.baseUrl}/admin/destinos/${encodeURIComponent(destino.id)}`, destino, opciones)
+      : this.http.post<DestinoViaje>(`${this.baseUrl}/admin/destinos`, destino, opciones);
+  }
+
+  adminEliminarDestino(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/admin/destinos/${encodeURIComponent(id)}`, this.opcionesAutorizadas());
   }
 
   listarReservas(usuarioId: string): Observable<any[]> {
@@ -79,8 +103,8 @@ export class ApiService {
     return this.http.post(`${this.baseUrl}/incidentes/ransomware/${reservaId}/restaurar`, {}, this.opcionesAutorizadas());
   }
 
-  listarLogs(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/logs`, this.opcionesAutorizadas());
+  listarLogs(page = 0, size = 50): Observable<{ content: any[] }> {
+    return this.http.get<{ content: any[] }>(`${this.baseUrl}/logs?page=${page}&size=${size}`, this.opcionesAutorizadas());
   }
 
   listarSesiones(): Observable<any[]> {
@@ -115,8 +139,8 @@ export class ApiService {
     return this.http.get<any[]>(`${this.baseUrl}/admin/reservas`, this.opcionesAutorizadas());
   }
 
-  adminListarLogs(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/admin/logs`, this.opcionesAutorizadas());
+  adminListarLogs(page = 0, size = 50): Observable<{ content: any[] }> {
+    return this.http.get<{ content: any[] }>(`${this.baseUrl}/admin/logs?page=${page}&size=${size}`, this.opcionesAutorizadas());
   }
 
   private opcionesAutorizadas(): { headers: HttpHeaders } {
